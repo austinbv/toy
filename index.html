@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Austin Vance — Builder, Dad, CEO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0f;
+      --fg: #f0efe9;
+      --accent: #ff6b35;
+      --accent2: #4ecdc4;
+      --accent3: #ffe66d;
+      --muted: #5a5a6e;
+      --card-bg: #14141f;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+      cursor: default;
+    }
+    a { color: var(--accent2); text-decoration: none; transition: color .2s; }
+    a:hover { color: var(--accent3); }
+
+    /* ─── Grain overlay ─── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px;
+    }
+
+    /* ─── Custom cursor blob ─── */
+    .cursor-blob {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      mix-blend-mode: difference;
+      transform: translate(-50%, -50%);
+      transition: width .3s, height .3s;
+    }
+    .cursor-blob.hover {
+      width: 64px;
+      height: 64px;
+    }
+
+    /* ─── Navigation ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 10, 15, .6);
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+    nav .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+    nav .logo span { color: var(--accent); }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul li a {
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: var(--muted);
+      transition: color .2s;
+    }
+    nav ul li a:hover { color: var(--fg); }
+
+    /* ─── Hero ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 3rem 4rem;
+      position: relative;
+    }
+    .hero-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+    }
+    .hero h1 .line { display: block; overflow: hidden; }
+    .hero h1 .line span {
+      display: inline-block;
+      transform: translateY(110%);
+    }
+    .hero h1 .highlight { color: var(--accent); }
+    .hero h1 .highlight2 { color: var(--accent2); }
+    .hero h1 .highlight3 { color: var(--accent3); }
+    .hero-sub {
+      max-width: 540px;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 3rem;
+      opacity: 0;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      opacity: 0;
+    }
+    .hero-tags .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      padding: .5rem 1rem;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 100px;
+      color: var(--muted);
+      transition: all .3s;
+    }
+    .hero-tags .tag:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 3rem;
+      left: 3rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: var(--muted);
+      opacity: 0;
+    }
+    .scroll-hint .line {
+      width: 40px;
+      height: 1px;
+      background: var(--muted);
+    }
+
+    /* ─── Section Shared ─── */
+    section {
+      padding: 8rem 3rem;
+      position: relative;
+    }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 3rem;
+      line-height: 1.1;
+    }
+
+    /* ─── Stats Marquee ─── */
+    .stats-marquee {
+      padding: 2rem 0;
+      border-top: 1px solid rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .stats-track {
+      display: inline-flex;
+      gap: 4rem;
+      animation: marquee 30s linear infinite;
+    }
+    .stats-track .stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .75rem;
+      flex-shrink: 0;
+    }
+    .stats-track .stat .num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.5rem;
+      color: var(--accent);
+    }
+    .stats-track .stat .label {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ─── About ─── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .about-text {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: rgba(240, 239, 233, .7);
+    }
+    .about-text strong { color: var(--fg); font-weight: 600; }
+    .about-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .fact-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color .3s, transform .3s;
+    }
+    .fact-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .fact-card .emoji { font-size: 1.5rem; margin-bottom: .5rem; }
+    .fact-card .fact-title {
+      font-weight: 600;
+      margin-bottom: .25rem;
+    }
+    .fact-card .fact-desc {
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ─── Timeline ─── */
+    .timeline {
+      position: relative;
+      max-width: 900px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+      opacity: .3;
+    }
+    .timeline-item {
+      position: relative;
+      padding-left: 3rem;
+      padding-bottom: 4rem;
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 20px var(--accent);
+    }
+    .timeline-item:nth-child(2)::before { background: var(--accent2); box-shadow: 0 0 20px var(--accent2); }
+    .timeline-item:nth-child(3)::before { background: var(--accent3); box-shadow: 0 0 20px var(--accent3); }
+    .timeline-dates {
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: .5rem;
+    }
+    .timeline-role {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: .25rem;
+    }
+    .timeline-company {
+      color: var(--muted);
+      margin-bottom: 1rem;
+      font-size: .95rem;
+    }
+    .timeline-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .timeline-bullets li {
+      font-size: .9rem;
+      color: rgba(240, 239, 233, .6);
+      line-height: 1.6;
+      padding-left: 1rem;
+      position: relative;
+    }
+    .timeline-bullets li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent2);
+    }
+
+    /* ─── Bento Grid ─── */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: minmax(200px, auto);
+      gap: 1.25rem;
+    }
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      transition: border-color .3s, transform .3s;
+    }
+    .bento-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+    .bento-card.span-2 { grid-column: span 2; }
+    .bento-card.tall { grid-row: span 2; }
+    .bento-card .card-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    .bento-card .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: .5rem;
+    }
+    .bento-card .card-desc {
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .bento-card .card-big-text {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      line-height: 1;
+      color: var(--accent);
+    }
+    .bento-card .card-big-text.teal { color: var(--accent2); }
+    .bento-card .card-big-text.yellow { color: var(--accent3); }
+    .bento-card .card-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: var(--muted);
+      margin-top: auto;
+    }
+    .bento-card .glow {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .15;
+      pointer-events: none;
+    }
+    .glow.orange { background: var(--accent); top: -50px; right: -50px; }
+    .glow.teal { background: var(--accent2); bottom: -50px; left: -50px; }
+    .glow.yellow { background: var(--accent3); top: -50px; left: -50px; }
+
+    /* ─── Speaking / Press Logos ─── */
+    .press-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+      margin-top: 2rem;
+    }
+    .press-item {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: rgba(255,255,255,.2);
+      transition: color .3s;
+    }
+    .press-item:hover { color: var(--fg); }
+
+    /* ─── Skills pills ─── */
+    .skills-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+    .skill-pill {
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      padding: .6rem 1.2rem;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 100px;
+      color: var(--muted);
+      transition: all .3s ease;
+      cursor: default;
+    }
+    .skill-pill:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      transform: scale(1.05);
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      padding: 6rem 3rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    footer .big-cta {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+      line-height: 1.1;
+    }
+    footer .big-cta span { color: var(--accent); }
+    footer p {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-top: 2rem;
+    }
+    footer .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+    footer .footer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+    }
+    footer .footer-links a:hover { color: var(--fg); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { display: none; }
+      section, .hero { padding: 5rem 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .bento { grid-template-columns: 1fr; }
+      .bento-card.span-2 { grid-column: span 1; }
+      .scroll-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-blob" id="cursor"></div>
+
+  <!-- Nav -->
+  <nav>
+    <div class="logo">austin<span>.</span></div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#connect">Connect</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-label">Evergreen, Colorado</div>
+    <h1>
+      <div class="line"><span>Builder of </span></div>
+      <div class="line"><span class="highlight">companies</span><span>, </span></div>
+      <div class="line"><span class="highlight2">teams</span><span>, &amp; </span></div>
+      <div class="line"><span class="highlight3">tiny humans</span><span>.</span></div>
+    </h1>
+    <p class="hero-sub">
+      CEO & co-founder of Focused — an AI consulting firm that helps the world's
+      biggest brands ship smarter. Dad of three. Podcast co-host. Perpetual learner.
+    </p>
+    <div class="hero-tags">
+      <span class="tag">CEO @ Focused</span>
+      <span class="tag">3x Inc. 5000</span>
+      <span class="tag">YPO Member</span>
+      <span class="tag">Dad × 3</span>
+      <span class="tag">20k+ YouTube</span>
+      <span class="tag">./deploy Podcast</span>
+    </div>
+    <div class="scroll-hint">
+      <div class="line"></div>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- Stats Marquee -->
+  <div class="stats-marquee">
+    <div class="stats-track">
+      <div class="stat"><span class="num">24+</span><span class="label">Years Leading</span></div>
+      <div class="stat"><span class="num">3×</span><span class="label">Inc. 5000</span></div>
+      <div class="stat"><span class="num">20K+</span><span class="label">YouTube Subscribers</span></div>
+      <div class="stat"><span class="num">3</span><span class="label">Kids</span></div>
+      <div class="stat"><span class="num">No. 14</span><span class="label">Inc. 5000 Midwest</span></div>
+      <div class="stat"><span class="num">F500</span><span class="label">Clients</span></div>
+      <!-- duplicate for seamless loop -->
+      <div class="stat"><span class="num">24+</span><span class="label">Years Leading</span></div>
+      <div class="stat"><span class="num">3×</span><span class="label">Inc. 5000</span></div>
+      <div class="stat"><span class="num">20K+</span><span class="label">YouTube Subscribers</span></div>
+      <div class="stat"><span class="num">3</span><span class="label">Kids</span></div>
+      <div class="stat"><span class="num">No. 14</span><span class="label">Inc. 5000 Midwest</span></div>
+      <div class="stat"><span class="num">F500</span><span class="label">Clients</span></div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-label">01 / About</div>
+    <div class="section-title">Not your average<br/>board candidate.</div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          I'm a <strong>father of three school-age kids</strong> with a deep commitment to
+          student-centered, hands-on education. As CEO of an international AI consulting
+          firm, I bring <strong>strategic planning, financial oversight, and organizational
+          leadership</strong> directly relevant to school governance.
+        </p>
+        <br />
+        <p>
+          I studied at <strong>Eckerd College</strong> — a private liberal arts school in
+          St. Petersburg, Florida — where critical thinking and interdisciplinary curiosity
+          became the foundation of everything I've built since.
+        </p>
+        <br/>
+        <p>
+          My business acumen, community relationships, and genuine passion for child
+          development are what I bring to the table. I believe great schools deserve
+          great governance.
+        </p>
+      </div>
+      <div class="about-facts">
+        <div class="fact-card">
+          <div class="emoji">🏔️</div>
+          <div class="fact-title">Mountain Life</div>
+          <div class="fact-desc">Based in Evergreen, Colorado — raising kids at altitude with fresh air and big dreams.</div>
+        </div>
+        <div class="fact-card">
+          <div class="emoji">🎙️</div>
+          <div class="fact-title">./deploy Podcast</div>
+          <div class="fact-desc">Co-hosting conversations about software engineering and AI in production, one episode at a time.</div>
+        </div>
+        <div class="fact-card">
+          <div class="emoji">🧒</div>
+          <div class="fact-title">Montessori Parent</div>
+          <div class="fact-desc">Three kids in hands-on, student-centered education. I'm all-in on learning by doing.</div>
+        </div>
+        <div class="fact-card">
+          <div class="emoji">📹</div>
+          <div class="fact-title">YouTube Educator</div>
+          <div class="fact-desc">20,000+ subscribers watching technical deep-dives and live coding sessions.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey / Timeline -->
+  <section id="journey">
+    <div class="section-label">02 / Journey</div>
+    <div class="section-title">Built things.<br/>Led people.</div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dates">2018 — Present</div>
+        <div class="timeline-role">CEO & Co-Founder</div>
+        <div class="timeline-company">Focused (focused.io) — AI Consulting</div>
+        <ul class="timeline-bullets">
+          <li>Founded and lead an internationally recognized AI consulting firm serving Fortune 500 clients including DoorDash, Wayfair, Hertz, and Alamo Drafthouse</li>
+          <li>3× Inc. 5000 Fastest-Growing Companies — ranked as high as No. 14 in the Midwest</li>
+          <li>Named to Inc. Best Workplaces list (2023) for employee-centered culture</li>
+          <li>Official ecosystem partner with LangChain</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dates">Previously</div>
+        <div class="timeline-role">Director of Engineering</div>
+        <div class="timeline-company">Pivotal Labs (now VMware Tanzu)</div>
+        <ul class="timeline-bullets">
+          <li>Led engineering teams delivering agile software development and digital transformation for enterprise clients</li>
+          <li>Championed test-driven development and pair programming across large organizations</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dates">Previously</div>
+        <div class="timeline-role">Director of Engineering</div>
+        <div class="timeline-company">PayPal — Fortune 100 FinTech</div>
+        <ul class="timeline-bullets">
+          <li>Directed engineering teams within a Fortune 100 financial technology company</li>
+          <li>Managed cross-functional collaboration on consumer-facing payment and commerce products</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights / Bento -->
+  <section id="highlights">
+    <div class="section-label">03 / Highlights</div>
+    <div class="section-title">The quick hits.</div>
+    <div class="bento">
+      <div class="bento-card span-2">
+        <div class="glow orange"></div>
+        <div class="card-big-text">3× Inc. 5000</div>
+        <div class="card-desc" style="margin-top:1rem;">Three consecutive years on Inc.'s Fastest-Growing Companies list. Ranked No. 14 in the Midwest region.</div>
+        <div class="card-tag">Growth</div>
+      </div>
+      <div class="bento-card">
+        <div class="glow teal"></div>
+        <div class="card-icon">🏆</div>
+        <div class="card-title">Best Workplace</div>
+        <div class="card-desc">Inc. Best Workplaces 2023 — building culture that puts people first.</div>
+      </div>
+      <div class="bento-card">
+        <div class="glow yellow"></div>
+        <div class="card-icon">📰</div>
+        <div class="card-title">Published</div>
+        <div class="card-desc">Contributor to Fast Company and Forbes on technology, innovation, and business strategy.</div>
+      </div>
+      <div class="bento-card span-2">
+        <div class="glow teal"></div>
+        <div class="card-big-text teal">YPO</div>
+        <div class="card-desc" style="margin-top:1rem;">Active member & forum group moderator of the Young Presidents' Organization — a global leadership community of chief executives.</div>
+        <div class="card-tag">Leadership</div>
+      </div>
+      <div class="bento-card tall">
+        <div class="glow orange"></div>
+        <div class="card-title">Speaking & Media</div>
+        <div class="card-desc" style="margin-bottom:1.5rem;">Sharing ideas on stages and screens across the world.</div>
+        <div class="press-row" style="flex-direction:column; align-items:flex-start; gap:1rem;">
+          <span class="press-item">DataNYC</span>
+          <span class="press-item">AI London</span>
+          <span class="press-item">AgileDenver</span>
+          <span class="press-item">CodeStory</span>
+          <span class="press-item">TechInnovators</span>
+          <span class="press-item">Techstrong TV</span>
+        </div>
+      </div>
+      <div class="bento-card">
+        <div class="glow yellow"></div>
+        <div class="card-icon">🤝</div>
+        <div class="card-title">LangChain Partner</div>
+        <div class="card-desc">Official ecosystem partner with one of AI's leading infrastructure companies.</div>
+      </div>
+      <div class="bento-card">
+        <div class="glow orange"></div>
+        <div class="card-big-text yellow">24+</div>
+        <div class="card-desc" style="margin-top:.5rem;">Years of professional leadership across technology, consulting, and enterprise orgs.</div>
+        <div class="card-tag">Experience</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="section-label">04 / Skills</div>
+    <div class="section-title">What I bring<br/>to the table.</div>
+    <div class="skills-cloud">
+      <span class="skill-pill">Strategic Planning</span>
+      <span class="skill-pill">Financial Oversight</span>
+      <span class="skill-pill">P&L Management</span>
+      <span class="skill-pill">Budgeting</span>
+      <span class="skill-pill">Fundraising</span>
+      <span class="skill-pill">Donor Relations</span>
+      <span class="skill-pill">Technology Strategy</span>
+      <span class="skill-pill">Digital Literacy</span>
+      <span class="skill-pill">Organizational Design</span>
+      <span class="skill-pill">Culture Building</span>
+      <span class="skill-pill">Team Leadership</span>
+      <span class="skill-pill">Stakeholder Communication</span>
+      <span class="skill-pill">Contract Review</span>
+      <span class="skill-pill">Vendor Management</span>
+      <span class="skill-pill">Operational Decision-Making</span>
+      <span class="skill-pill">Agile / TDD</span>
+      <span class="skill-pill">AI / Machine Learning</span>
+      <span class="skill-pill">Community Building</span>
+    </div>
+  </section>
+
+  <!-- Connect / Footer -->
+  <footer id="connect">
+    <div class="big-cta">Let's build something <span>great</span> together.</div>
+    <div class="footer-links">
+      <a href="https://focused.io" target="_blank">Focused.io</a>
+      <a href="#journey">Experience</a>
+      <a href="#highlights">Highlights</a>
+    </div>
+    <p>Austin Vance — Evergreen, Colorado</p>
+  </footer>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ─── Custom Cursor ─── */
+    const cursor = document.getElementById('cursor');
+    let cursorVisible = false;
+    document.addEventListener('mousemove', (e) => {
+      if (!cursorVisible) { cursor.style.opacity = 1; cursorVisible = true; }
+      gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: .4, ease: 'power2.out' });
+    });
+    document.querySelectorAll('a, .bento-card, .fact-card, .tag, .skill-pill').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    /* ─── Hero Text Reveal ─── */
+    const heroTl = gsap.timeline({ defaults: { ease: 'power4.out', duration: 1.2 } });
+    heroTl
+      .to('.hero-label', { opacity: 1, y: 0, duration: .6 })
+      .to('.hero h1 .line span', {
+        y: 0,
+        stagger: .12,
+        duration: 1,
+      }, '-=.3')
+      .to('.hero-sub', { opacity: 1, y: 0, duration: .8 }, '-=.5')
+      .to('.hero-tags', { opacity: 1, y: 0, duration: .6 }, '-=.4')
+      .to('.scroll-hint', { opacity: 1, duration: .6 }, '-=.2');
+
+    /* ─── Section reveals ─── */
+    gsap.utils.toArray('.section-label, .section-title').forEach(el => {
+      gsap.from(el, {
+        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+        y: 40,
+        opacity: 0,
+        duration: .8,
+        ease: 'power3.out',
+      });
+    });
+
+    /* ─── About cards stagger ─── */
+    gsap.from('.fact-card', {
+      scrollTrigger: { trigger: '.about-facts', start: 'top 80%' },
+      y: 40,
+      opacity: 0,
+      stagger: .15,
+      duration: .7,
+      ease: 'power3.out',
+    });
+
+    /* ─── About text ─── */
+    gsap.from('.about-text', {
+      scrollTrigger: { trigger: '.about-text', start: 'top 80%' },
+      x: -30,
+      opacity: 0,
+      duration: .8,
+      ease: 'power3.out',
+    });
+
+    /* ─── Timeline items ─── */
+    gsap.utils.toArray('.timeline-item').forEach((item, i) => {
+      gsap.to(item, {
+        scrollTrigger: { trigger: item, start: 'top 80%' },
+        x: 0,
+        opacity: 1,
+        duration: .8,
+        delay: i * .1,
+        ease: 'power3.out',
+      });
+    });
+
+    /* ─── Bento cards ─── */
+    gsap.utils.toArray('.bento-card').forEach((card, i) => {
+      gsap.from(card, {
+        scrollTrigger: { trigger: card, start: 'top 85%' },
+        y: 50,
+        opacity: 0,
+        duration: .7,
+        delay: i * .08,
+        ease: 'power3.out',
+      });
+    });
+
+    /* ─── Skills pills ─── */
+    gsap.from('.skill-pill', {
+      scrollTrigger: { trigger: '.skills-cloud', start: 'top 80%' },
+      scale: 0,
+      opacity: 0,
+      stagger: { each: .04, from: 'random' },
+      duration: .5,
+      ease: 'back.out(2)',
+    });
+
+    /* ─── Footer CTA ─── */
+    gsap.from('.big-cta', {
+      scrollTrigger: { trigger: '.big-cta', start: 'top 85%' },
+      y: 60,
+      opacity: 0,
+      duration: 1,
+      ease: 'power3.out',
+    });
+
+    /* ─── Smooth anchor scrolling ─── */
+    document.querySelectorAll('nav a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          gsap.to(window, { scrollTo: { y: target, offsetY: 80 }, duration: 1, ease: 'power3.inOut' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
